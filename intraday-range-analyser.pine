@@ -1,0 +1,178 @@
+indicator('ViPeR AIO', overlay=true, max_lines_count=500, max_bars_back=4900, max_boxes_count=500, format=format.price, precision=2)
+//---------------------------------------------------------------------------------------------
+// BUG LIST
+// Show today lines disappear after 5 min candle (Check) *****************
+// After adding POC + Money Zone - Weekly Pivots are causing an error
+// WIP Tomorrow VPR
+// MAJOR BUG - MCX Rectangle not working after Adding POC + MZH + MZL
+//---------------------------------------------------------------------------------------------
+//Precursor - Password Check 
+password = input.string(title="Please Enter Password", defval="impetus")
+var passlock = false
+if str.tostring(password) == "impetus"
+    passlock := true
+
+//-------------------------------------------------------------------------------------------
+// STEP 1 - DRAW 15Min High + Low + Mid Lines and Boxes
+show_rect   = input(true   , "Show 15 Min Rectangle?", inline="Show 15 Min Rectangle?", group="15 Min Rectangle")
+show_historicalRect   = input(false   , "Show Historical 15min Rectangles?", inline="Show 15 Min Rectangle?", group="15 Min Rectangle")
+hiPlotColor  = input(color.green, ""     , inline="Box Color", group="15 Min Rectangle")
+midPlotColor  = input(color.white, ""     , inline="Box Color", group="15 Min Rectangle")
+loPlotColor  = input(color.red, ""     , inline="Box Color", group="15 Min Rectangle")
+
+var high_plot = 0.0
+var low_plot = 0.0
+var mid = 0.0
+var line hLine = na
+var line lLine = na
+var line mLine = na
+is_new_day() =>
+    d = dayofweek
+    na(d[1]) or d != d[1]
+is_newbar(res) => ta.change(time(res)) != 0 
+oTime = timestamp(year,month,dayofmonth,00,00)
+cTime = timestamp(year,month,dayofmonth,24,00)
+bars_back = ta.barssince(is_new_day()) + 1
+hh_2pm_3pm = bars_back == 1 ? request.security(syminfo.tickerid, '15', ta.valuewhen(is_newbar('D'),high,0), lookahead=barmerge.lookahead_on) : na
+ll_2pm_3pm = bars_back == 1 ? request.security(syminfo.tickerid, '15', ta.valuewhen(is_newbar('D'),low,0) , lookahead=barmerge.lookahead_on) : na
+withinTimeframeCheck = timeframe.period == '15' or timeframe.period == '5'
+fillColor =  color.rgb(33, 150, 243, 80) 
+fillColor2 =  color.rgb(33, 150, 243, 80) 
+
+if bars_back == 1
+    high_plot := hh_2pm_3pm
+    low_plot := ll_2pm_3pm
+    mid := (high_plot + low_plot) / 2
+
+if show_historicalRect
+    fillColor := color.rgb(33, 150, 243, 90)
+    fillColor2 := color.rgb(33, 150, 243, 100)
+else
+    fillColor := color.rgb(33, 150, 243, 100)
+    fillColor2 := color.rgb(33, 150, 243, 90)
+    
+hiPlot = plot(passlock and show_rect and show_historicalRect and withinTimeframeCheck ? high_plot : na, title='15 Min Box High', color=high_plot[1] != high_plot and (withinTimeframeCheck) ? na : hiPlotColor, style=plot.style_linebr)
+midPlot = plot(passlock and show_rect and show_historicalRect and withinTimeframeCheck ? mid : na, title='15 Min Box Mid', color=high_plot[1] != high_plot and (withinTimeframeCheck) ? na : midPlotColor, style=plot.style_linebr)
+loPlot = plot(passlock and show_rect and show_historicalRect and withinTimeframeCheck ? low_plot : na, title='15 Min Box Low', color=high_plot[1] != high_plot and (withinTimeframeCheck) ? na : loPlotColor, style=plot.style_linebr)
+fill(hiPlot, loPlot, fillColor)
+
+// hiLine = show_rect ? line.new(oTime, high_plot, cTime, high_plot, xloc=xloc.bar_time, color=hiPlotColor) : na
+// midLine = show_rect ? line.new(oTime, mid, cTime, mid, xloc=xloc.bar_time, color=midPlotColor) : na
+// loLine = show_rect ? line.new(oTime, low_plot, cTime, low_plot, xloc=xloc.bar_time, color=loPlotColor) : na
+
+var b = passlock and show_rect ? box.new(oTime, open, cTime, close, xloc=xloc.bar_time, border_style=line.style_dashed) : na
+box.set_lefttop(b, oTime, high_plot)
+box.set_rightbottom(b, cTime, low_plot)
+box.set_bgcolor(b, fillColor2)
+//------------------------------------------------------------------------------
+// STEP 1 #Part 2 - DRAW 30 Min High + Low + Mid Lines and Boxes
+show_rect_2   = input(false   , "Show 30 Min Rectangle?", inline="Show 30 Min Rectangle?", group="30 Min Rectangle")
+show_historicalRect_2   = input(false   , "Show Historical 30 min Rectangles?", inline="Show 30 Min Rectangle?", group="30 Min Rectangle")
+hiPlotColor_2  = input(color.green, ""     , inline="Box Color", group="30 Min Rectangle")
+midPlotColor_2  = input(color.white, ""     , inline="Box Color", group="30 Min Rectangle")
+loPlotColor_2  = input(color.red, ""     , inline="Box Color", group="30 Min Rectangle")
+
+is_new_day_2() =>
+    d = dayofweek
+    na(d[1]) or d != d[1]
+
+var high_plot_2 = 0.0
+var low_plot_2 = 0.0
+var mid_2 = 0.0
+var line hLine_2 = na
+var line lLine_2 = na
+var line mLine_2 = na
+oTime_2 = timestamp(year,month,dayofmonth,00,00)
+cTime_2 = timestamp(year,month,dayofmonth,24,00)
+is_newbar_2(res) => ta.change(time(res)) != 0 
+bars_back_2 = ta.barssince(is_new_day_2()) + 1
+hh_2pm_3pm_2 = bars_back_2 == 1 ? request.security(syminfo.tickerid, '30', ta.valuewhen(is_newbar_2('D'),high,0), lookahead=barmerge.lookahead_on) : na
+ll_2pm_3pm_2 = bars_back_2 == 1 ? request.security(syminfo.tickerid, '30', ta.valuewhen(is_newbar_2('D'),low,0) , lookahead=barmerge.lookahead_on) : na
+withinTimeframeCheck_2 = timeframe.period == '30' or timeframe.period == '15' or timeframe.period == '5'
+fillColor_2 =  color.rgb(33, 150, 243, 80) 
+fillColor2_2 =  color.rgb(33, 150, 243, 80) 
+
+if bars_back_2 == 1
+    high_plot_2 := hh_2pm_3pm_2
+    low_plot_2 := ll_2pm_3pm_2
+    mid_2 := (high_plot_2 + low_plot_2) / 2
+
+if show_historicalRect_2
+    fillColor_2 := color.rgb(33, 150, 243, 90)
+    fillColor2_2 := color.rgb(33, 150, 243, 100)
+else
+    fillColor_2 := color.rgb(33, 150, 243, 100)
+    fillColor2_2 := color.rgb(33, 150, 243, 90)
+    
+hiPlot_2 = plot(passlock and show_rect_2 and show_historicalRect_2 and withinTimeframeCheck_2 ? high_plot_2 : na, title='30min Box High', color=high_plot_2[1] != high_plot_2 and (withinTimeframeCheck_2) ? na : hiPlotColor_2, style=plot.style_linebr)
+midPlot_2 = plot(passlock and show_rect_2 and show_historicalRect_2 and withinTimeframeCheck_2 ? mid_2 : na, title='30min Box Mid', color=high_plot_2[1] != high_plot_2 and (withinTimeframeCheck_2) ? na : midPlotColor_2, style=plot.style_linebr)
+loPlot_2 = plot(passlock and show_rect_2 and show_historicalRect_2 and withinTimeframeCheck_2 ? low_plot_2 : na, title='30min Box Low', color=high_plot_2[1] != high_plot_2 and (withinTimeframeCheck_2) ? na : loPlotColor_2, style=plot.style_linebr)
+fill(hiPlot_2, loPlot_2, fillColor_2)
+
+// hiLine = show_rect_2 ? line.new(oTime_2, high_plot_2, cTime_2, high_plot_2, xloc=xloc.bar_time, color=hiPlotColor_2) : na
+// midLine = show_rect_2 ? line.new(oTime_2, mid_2, cTime_2, mid_2, xloc=xloc.bar_time, color=midPlotColor_2) : na
+// loLine = show_rect_2 ? line.new(oTime_2, low_plot_2, cTime_2, low_plot_2, xloc=xloc.bar_time, color=loPlotColor_2) : na
+
+var b_2 = passlock and show_rect_2 ? box.new(oTime_2, open, cTime_2, close, xloc=xloc.bar_time, border_style=line.style_dashed) : na
+box.set_lefttop(b_2, oTime_2, high_plot_2)
+box.set_rightbottom(b_2, cTime_2, low_plot_2)
+box.set_bgcolor(b_2, fillColor2_2)
+//------------------------------------------------------------------------------
+// STEP 1 #Part 3 - DRAW 4Hr High + Low + Mid Lines and Boxes
+show_rect_4h   = input(false   , "Show MCX Rectangle?", inline="Show MCX Rectangle?", group="MCX Rectangle")
+show_historicalRect_4h   = input(false   , "Show Historical MCX Rectangles?", inline="Show MCX Rectangle?", group="MCX Rectangle")
+hiPlotColor_4h  = input(color.green, ""     , inline="Box Color", group="MCX Rectangle")
+midPlotColor_4h  = input(color.white, ""     , inline="Box Color", group="MCX Rectangle")
+loPlotColor_4h  = input(color.red, ""     , inline="Box Color", group="MCX Rectangle")
+
+is_new_day_4h() =>
+    d = dayofweek
+    na(d[1]) or d != d[1]
+
+var high_plot_4h = 0.0
+var low_plot_4h = 0.0
+var mid_4h = 0.0
+var line hLine_4h = na
+var line lLine_4h = na
+var line mLine_4h = na
+oTime_4h = timestamp(year,month,dayofmonth,00,00)
+cTime_4h = timestamp(year,month,dayofmonth,24,00)
+is_newbar_4h(res) => ta.change(time(res)) != 0 
+bars_back_4h = ta.barssince(is_new_day_4h()) + 1
+hh_4hpm_3pm_4h = bars_back_4h == 1 ? request.security(syminfo.tickerid, '240', ta.valuewhen(is_newbar_4h('D'),high,0), lookahead=barmerge.lookahead_on) : na
+ll_4hpm_3pm_4h = bars_back_4h == 1 ? request.security(syminfo.tickerid, '240', ta.valuewhen(is_newbar_4h('D'),low,0) , lookahead=barmerge.lookahead_on) : na
+withinTimeframeCheck_4h = timeframe.period == '240' or timeframe.period == '120' or timeframe.period == '60' or timeframe.period == '30' or timeframe.period == '15' or timeframe.period == '5'
+fillColor_4h =  color.rgb(33, 150, 243, 80) 
+fillColor2_4h =  color.rgb(33, 150, 243, 80) 
+
+if bars_back_4h == 1
+    high_plot_4h := hh_4hpm_3pm_4h
+    low_plot_4h := ll_4hpm_3pm_4h
+    mid_4h := (high_plot_4h + low_plot_4h) / 2
+
+if show_historicalRect_4h
+    fillColor_4h := color.rgb(33, 150, 243, 90)
+    fillColor2_4h := color.rgb(33, 150, 243, 100)
+else
+    fillColor_4h := color.rgb(33, 150, 243, 100)
+    fillColor2_4h := color.rgb(33, 150, 243, 90)
+    
+// hiPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? high_plot_4h : na, title='MCX Box High', color=high_plot_4h[1] != high_plot_4h and (withinTimeframeCheck_4h) ? na : hiPlotColor_4h, style=plot.style_linebr)
+// midPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? mid_4h : na, title='MCX Box Mid', color=high_plot_4h[1] != high_plot_4h and (withinTimeframeCheck_4h) ? na : midPlotColor_4h, style=plot.style_linebr)
+// loPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? low_plot_4h : na, title='MCX Box Low', color=high_plot_4h[1] != high_plot_4h and (withinTimeframeCheck_4h) ? na : loPlotColor_4h, style=plot.style_linebr)
+// fill(hiPlot_4h, loPlot_4h, fillColor_4h)
+
+hiPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? high_plot_4h : na, title='MCX Box High', color=high_plot_4h[1] != high_plot_4h and (withinTimeframeCheck_4h) ? na : hiPlotColor_4h, style=plot.style_linebr)
+midPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? mid_4h : na, title='MCX Box Mid', color=color.new(color.white,50), style=plot.style_linebr)
+loPlot_4h = plot(passlock and show_rect_4h and show_historicalRect_4h and withinTimeframeCheck_4h ? low_plot_4h : na, title='MCX Box Low', color=high_plot_4h[1] != high_plot_4h and (withinTimeframeCheck_4h) ? na : loPlotColor_4h, style=plot.style_linebr)
+fill(hiPlot_4h, loPlot_4h, fillColor_4h)
+
+
+// hiLine = show_rect_4h ? line.new(oTime_4h, high_plot_4h, cTime_4h, high_plot_4h, xloc=xloc.bar_time, color=hiPlotColor_4h) : na
+// midLine = show_rect_4h ? line.new(oTime_4h, mid_4h, cTime_4h, mid_4h, xloc=xloc.bar_time, color=midPlotColor_4h) : na
+// loLine = show_rect_4h ? line.new(oTime_4h, low_plot_4h, cTime_4h, low_plot_4h, xloc=xloc.bar_time, color=loPlotColor_4h) : na
+
+var b_4h = passlock and show_rect_4h ? box.new(oTime_4h, open, cTime_4h, close, xloc=xloc.bar_time, border_style=line.style_dashed) : na
+box.set_lefttop(b_4h, oTime_4h, high_plot_4h)
+box.set_rightbottom(b_4h, cTime_4h, low_plot_4h)
+box.set_bgcolor(b_4h, fillColor2_4h)
