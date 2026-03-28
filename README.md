@@ -15,17 +15,7 @@ This indicator helps traders identify **important intraday ranges** such as:
 
 These ranges act as **support/resistance zones** and are critical for breakout and reversal strategies.
 
----
 
-## 📸 Demo
-
-<p align="center">
-  <img src="images/range1.png" width="700"/>
-</p>
-
-<p align="center">
-  <img src="images/range2.png" width="700"/>
-</p>
 
 ---
 
